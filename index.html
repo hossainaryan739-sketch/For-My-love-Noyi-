@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full overflow-hidden select-none">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Some Universes Begin Quietly ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        cursive: ['Great Vibes', 'cursive'],
+                    },
+                    colors: {
+                        universe: {
+                            deep: '#030208',
+                            auroraPink: '#ff758c',
+                            auroraPurple: '#7c53c3',
+                            auroraBlue: '#4facfe',
+                            auroraGold: '#ffb347'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar and base utilities */
+        ::-webkit-scrollbar { display: none; }
+        body {
+            background-color: #030208;
+            color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+        }
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 117, 140, 0.2);
+        }
+        .custom-cursor {
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10000;
+            transition: width 0.3s, height 0.3s, background-color 0.3s, border-color 0.3s;
+        }
+        .custom-cursor-glow {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 117, 140, 0.08) 0%, rgba(0,0,0,0) 70%);
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+        }
+        /* Page animation states */
+        .page-step {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+        .page-step.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .floating-island {
+            transform: translateY(0);
+            animation: softFloat 6s ease-in-out infinite alternate;
+        }
+        @keyframes softFloat {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+            100% { transform: translateY(5px) rotate(-0.5deg); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Ambient Custom Cursor -->
+    <div class="custom-cursor hidden md:block" id="custom-cursor"></div>
+    <div class="custom-cursor-glow hidden md:block" id="custom-cursor-glow"></div>
+
+    <!-- AUDIO TOGGLE (Synthesized Piano Ambient Loop on Tap) -->
+    <button id="audio-toggle" class="fixed top-6 right-6 z-[999] glass-btn w-12 h-12 rounded-full flex items-center justify-content-center opacity-0 transition-opacity duration-1000">
+        <i class="fa-solid fa-volume-xmark text-white text-lg" id="audio-icon"></i>
+    </button>
+
+    <!-- Global Canvas (3D Background Engine) -->
+    <canvas id="bg-canvas" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none"></canvas>
+
+    <!-- 1. LOADING & SPLASH SCREEN -->
+    <div id="splash-screen" class="fixed inset-0 z-[9999] bg-[#030208] flex flex-col items-center justify-center transition-all duration-1000">
+        <div class="text-center flex flex-col items-center justify-center space-y-6">
+            <div id="loading-txt" class="font-serif italic text-lg text-white/40 tracking-[0.2em] transition-all duration-1000">Loading feelings...</div>
+            
+            <div id="splash-breather" class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center opacity-0 scale-75 transition-all duration-1000">
+                <div class="w-2.5 h-2.5 bg-white/40 rounded-full animate-ping"></div>
+            </div>
+
+            <button id="enter-quietly" class="opacity-0 translate-y-4 px-8 py-3 rounded-full border border-white/10 hover:border-white/30 tracking-widest text-xs uppercase text-white/60 transition-all duration-750 ease-out hidden">
+                Please enter quietly
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE WRAPPER -->
+    <main id="universe-timeline" class="relative w-full h-full">
+
+        <!-- STEP 1: WELCOME -->
+        <section id="step-1" class="page-step active px-4">
+            <div class="max-w-xl w-full text-center py-12 px-8 glassmorphism rounded-3xl relative overflow-hidden transition-all duration-1000 transform scale-95" data-tilt data-tilt-max="5" data-tilt-glare data-tilt-max-glare="0.2">
+                <div class="absolute inset-0 bg-gradient-to-tr from-universe-auroraPink/10 via-transparent to-universe-auroraBlue/10 pointer-events-none"></div>
+                
+                <div class="flex justify-center mb-6">
+                    <span class="text-4xl inline-block animate-pulse duration-[3s]">❤️</span>
+                </div>
+
+                <h1 class="font-serif text-5xl md:text-6xl text-white font-light tracking-wide mb-6">Hey Noyi</h1>
+                
+                <p class="font-serif italic text-lg md:text-xl text-white/70 leading-relaxed mb-10 max-w-sm mx-auto">
+                    This is unusual.<br>But maybe some feelings deserve their own place.
+                </p>
+
+                <button onclick="transitionToStep(2)" class="px-10 py-4 rounded-full text-sm font-medium tracking-widest uppercase text-white glass-btn transition-transform shadow-lg shadow-black/30">
+                    Enter My Universe
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 2: THE MEETING -->
+        <section id="step-2" class="page-step px-4">
+            <div class="flex flex-col items-center justify-center max-w-4xl w-full space-y-12">
+                
+                <!-- Interaction/Visual Stage: Animated Characters & Soft Wind -->
+                <div class="w-full h-72 md:h-96 relative flex items-center justify-between px-12 md:px-32 overflow-hidden rounded-3xl">
+                    
+                    <!-- Soft wind particles container inside dynamic background -->
+                    <div id="wind-container" class="absolute inset-0 pointer-events-none opacity-40"></div>
+
+                    <!-- Character A (Male, calm, glasses) -->
+                    <div id="char-a" class="w-24 h-48 md:w-36 md:h-72 transition-all duration-1000 flex flex-col justify-end items-center">
+                        <svg class="w-full h-full drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]" viewBox="0 0 100 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Character A Vector Art: Subtle glasses, elegant style -->
+                            <rect x="35" y="80" width="30" height="110" rx="15" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <!-- Face -->
+                            <circle cx="50" cy="50" r="18" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <!-- Glasses -->
+                            <rect x="40" y="46" width="9" height="6" rx="1" fill="none" stroke="rgba(255,117,140,0.8)" stroke-width="1.5"/>
+                            <rect x="51" y="46" width="9" height="6" rx="1" fill="none" stroke="rgba(255,117,140,0.8)" stroke-width="1.5"/>
+                            <line x1="49" y1="49" x2="51" y2="49" stroke="rgba(255,117,140,0.8)" stroke-width="1.5"/>
+                            <!-- Soft hairstyle -->
+                            <path d="M34 45C34 45 42 30 50 30C58 30 66 45 66 45C66 45 58 40 50 40C42 40 34 45 34 45Z" fill="rgba(255,255,255,0.25)"/>
+                            <!-- Soft minimalist scarf / collar -->
+                            <path d="M40 70C40 70 45 74 50 74C55 74 60 70 60 70" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- Character B (Noyi, Hijab, respectful smiling) -->
+                    <div id="char-b" class="w-24 h-48 md:w-36 md:h-72 transition-all duration-1000 flex flex-col justify-end items-center">
+                        <svg class="w-full h-full drop-shadow-[0_0_20px_rgba(255,117,140,0.25)]" viewBox="0 0 100 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Beautifully shaped Hijab & dress silhouette -->
+                            <path d="M30 85C30 85 20 120 25 190H75C80 120 70 85 70 85" fill="rgba(255, 117, 140, 0.12)" stroke="rgba(255, 117, 140, 0.4)" stroke-width="2"/>
+                            <!-- Beautiful respectful Hijab drape covering shoulders -->
+                            <path d="M32 60C32 40 40 28 50 28C60 28 68 40 68 60C68 80 62 85 50 85C38 85 32 80 32 60Z" fill="rgba(255, 255, 255, 0.15)" stroke="rgba(255, 117, 140, 0.3)" stroke-width="2"/>
+                            <!-- Inner face opening -->
+                            <path d="M38 60C38 48 43 42 50 42C57 42 62 48 62 60C62 68 57 74 50 74C43 74 38 68 38 60Z" fill="rgba(255, 255, 255, 0.2)"/>
+                            <!-- Warm natural eye lines & friendly smile -->
+                            <path d="M44 58C45 56 47 56 48 58" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M52 58C53 56 55 56 56 58" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M47 66C48 68 52 68 53 66" stroke="rgba(255, 117, 140, 0.8)" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                </div>
+
+                <!-- Text presentation -->
+                <div class="max-w-xl text-center space-y-6">
+                    <p id="meeting-narrative" class="font-serif italic text-xl md:text-2xl text-white/80 leading-relaxed min-h-[4rem]">
+                        Funny thing…<br>ordinary days stay ordinary—<br>until certain people happen.
+                    </p>
+                    <button onclick="transitionToStep(3)" class="px-8 py-3 rounded-full text-xs font-medium tracking-widest uppercase text-white glass-btn">
+                        Continue
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- STEP 3: EXPLORE THE WORLD -->
+        <section id="step-3" class="page-step px-4">
+            <div class="max-w-4xl w-full text-center space-y-12">
+                <div class="space-y-3">
+                    <span class="text-xs uppercase tracking-[0.3em] text-universe-auroraPink font-semibold">Discovery</span>
+                    <h2 class="font-serif text-4xl md:text-5xl text-white font-light">Explore Her Universe</h2>
+                    <p class="font-serif italic text-white/50 text-base md:text-lg">Click each sphere below to wander inside specific memories and energies.</p>
+                </div>
+
+                <!-- Grid of Islands -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+                    
+                    <!-- Island 1 -->
+                    <div onclick="openIsland(1)" class="floating-island cursor-pointer flex flex-col items-center justify-center p-6 rounded-2xl glassmorphism hover:border-universe-auroraPink/40 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-500/10 to-pink-500/10 flex items-center justify-center border border-white/10 mb-4 shadow-[0_0_15px_rgba(255,117,140,0.1)]">
+                            <i class="fa-solid fa-moon text-universe-auroraPink text-xl"></i>
+                        </div>
+                        <span class="font-serif text-lg text-white font-light tracking-wide">Presence</span>
+                    </div>
+
+                    <!-- Island 2 -->
+                    <div onclick="openIsland(2)" class="floating-island cursor-pointer flex flex-col items-center justify-center p-6 rounded-2xl glassmorphism hover:border-universe-auroraBlue/40 transition-all duration-300" style="animation-delay: -1.5s;">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-500/10 to-cyan-500/10 flex items-center justify-center border border-white/10 mb-4 shadow-[0_0_15px_rgba(79,172,254,0.1)]">
+                            <i class="fa-solid fa-face-smile text-universe-auroraBlue text-xl"></i>
+                        </div>
+                        <span class="font-serif text-lg text-white font-light tracking-wide">Smile</span>
+                    </div>
+
+                    <!-- Island 3 -->
+                    <div onclick="openIsland(3)" class="floating-island cursor-pointer flex flex-col items-center justify-center p-6 rounded-2xl glassmorphism hover:border-universe-auroraGold/40 transition-all duration-300" style="animation-delay: -3s;">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500/10 to-yellow-500/10 flex items-center justify-center border border-white/10 mb-4 shadow-[0_0_15px_rgba(255,179,71,0.1)]">
+                            <i class="fa-solid fa-wand-magic-sparkles text-universe-auroraGold text-xl"></i>
+                        </div>
+                        <span class="font-serif text-lg text-white font-light tracking-wide">Energy</span>
+                    </div>
+
+                    <!-- Island 4 -->
+                    <div onclick="openIsland(4)" class="floating-island cursor-pointer flex flex-col items-center justify-center p-6 rounded-2xl glassmorphism hover:border-purple-400/40 transition-all duration-300" style="animation-delay: -4.5s;">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-500/10 to-purple-500/10 flex items-center justify-center border border-white/10 mb-4 shadow-[0_0_15px_rgba(124,83,195,0.1)]">
+                            <i class="fa-solid fa-headphones text-universe-auroraPurple text-xl"></i>
+                        </div>
+                        <span class="font-serif text-lg text-white font-light tracking-wide">Little Things</span>
+                    </div>
+
+                </div>
+
+                <!-- Explore Details Overlay/Modal -->
+                <div id="island-modal" class="fixed inset-0 z-50 bg-[#030208]/90 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-500 px-4">
+                    <div class="max-w-md w-full glassmorphism rounded-3xl p-8 text-center space-y-6 transform scale-95 transition-transform duration-500 relative">
+                        <!-- Tiny internal floating particle container -->
+                        <div id="modal-particles" class="absolute inset-0 pointer-events-none"></div>
+
+                        <div id="island-icon-container" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center border border-white/15 shadow-xl">
+                            <!-- Injected dynamically -->
+                        </div>
+
+                        <h3 id="island-title" class="font-serif text-3xl text-white">Presence</h3>
+                        <p id="island-description" class="font-serif italic text-lg text-white/70 leading-relaxed"></p>
+
+                        <button onclick="closeIsland()" class="mt-4 px-8 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white/70 hover:text-white glass-btn">
+                            Close Step
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-6">
+                    <button id="step-3-next" class="px-8 py-3 rounded-full text-xs font-medium tracking-widest uppercase text-white glass-btn opacity-40 hover:opacity-100 transition-opacity">
+                        Continue to Questions
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 4: THE QUESTION ROOM -->
+        <section id="step-4" class="page-step px-4">
+            <div class="max-w-xl w-full py-12 px-8 glassmorphism rounded-3xl text-center space-y-8 relative overflow-hidden transition-all duration-1000">
+                <div class="absolute inset-0 bg-gradient-to-b from-transparent to-universe-auroraPink/5 pointer-events-none"></div>
+                
+                <!-- Simple animated progress bar -->
+                <div class="w-full bg-white/5 h-1 rounded-full overflow-hidden">
+                    <div id="q-progress" class="bg-universe-auroraPink h-full w-0 transition-all duration-700"></div>
+                </div>
+
+                <div id="question-card" class="min-h-[160px] flex flex-col justify-center space-y-4">
+                    <span id="q-num" class="text-xs uppercase tracking-[0.3em] text-universe-auroraPink font-semibold">Question 1</span>
+                    <h3 id="q-text" class="font-serif text-2xl md:text-3xl text-white font-light leading-relaxed">Should beautiful things always wait for occasions?</h3>
+                </div>
+
+                <div id="q-options" class="flex flex-wrap items-center justify-center gap-4">
+                    <!-- Button structure populated dynamically -->
+                </div>
+
+                <div id="q-text-input-container" class="hidden flex-col items-center space-y-4 w-full">
+                    <input type="text" id="q-text-input" placeholder="Share your silent thought..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-center focus:outline-none focus:border-universe-auroraPink/50 transition-colors font-serif italic text-lg">
+                    <button onclick="submitTextQuestion()" class="px-8 py-3 rounded-full text-xs font-medium tracking-widest uppercase text-white glass-btn w-full max-w-[200px]">
+                        Send
+                    </button>
+                </div>
+
+                <div id="dynamic-response" class="text-center font-serif italic text-lg text-universe-auroraPink/90 min-h-[30px] opacity-0 transition-opacity duration-500">
+                    <!-- Responsive dynamics -->
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 5: THE LETTER -->
+        <section id="step-5" class="page-step px-4">
+            <div class="max-w-xl w-full flex flex-col items-center justify-center">
+                
+                <!-- Interactive Cinematic Envelope -->
+                <div id="envelope-wrapper" class="w-full aspect-[4/3] relative cursor-pointer group transition-all duration-700">
+                    
+                    <!-- Envelope Shadow/Glow -->
+                    <div class="absolute inset-0 bg-universe-auroraPink/5 rounded-2xl blur-3xl group-hover:bg-universe-auroraPink/15 transition-all duration-700"></div>
+
+                    <!-- Envelope Base Body -->
+                    <div class="absolute inset-0 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden shadow-2xl transition-all duration-700">
+                        
+                        <!-- Flap Top (Triangular) -->
+                        <div id="envelope-flap" class="absolute top-0 left-0 w-full h-1/2 bg-white/[0.08] origin-top transition-transform duration-700 z-10 border-b border-white/10" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+
+                        <!-- Inner Letter Card -->
+                        <div id="letter-sheet" class="absolute inset-x-6 top-10 bottom-6 bg-[#0c0a15] border border-white/10 rounded-xl p-6 md:p-8 flex flex-col justify-between overflow-y-auto transform translate-y-20 transition-all duration-1000 z-0">
+                            <div class="space-y-4 text-left font-serif leading-relaxed">
+                                <p class="text-white/40 text-xs uppercase tracking-widest font-sans">A Silent Note</p>
+                                <p class="text-white/90 text-sm md:text-base leading-relaxed italic" id="letter-content-text">
+                                    I never built this to hear yes.<br><br>
+                                    I built this because appreciation deserves expression. And because some people become important before we realize.<br><br>
+                                    If someday your answer becomes yes—that's beautiful.<br><br>
+                                    If not—thank you for existing anyway.
+                                </p>
+                            </div>
+                            <div class="pt-6 border-t border-white/5 flex items-center justify-between">
+                                <span class="font-cursive text-3xl text-universe-auroraPink">Yours, Aryan</span>
+                                <span class="text-[10px] uppercase tracking-widest text-white/30 font-sans">For Noyi</span>
+                            </div>
+                        </div>
+
+                        <!-- Front visual seals/accents when closed -->
+                        <div id="envelope-seal" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#110d24] border border-white/15 flex items-center justify-center z-20 shadow-xl transition-all duration-500 group-hover:scale-110">
+                            <i class="fa-solid fa-heart text-universe-auroraPink text-sm"></i>
+                        </div>
+
+                        <div id="tap-instruction" class="absolute bottom-6 left-0 w-full text-center text-xs tracking-[0.2em] uppercase text-white/40 z-20 group-hover:text-white/70 transition-colors">
+                            Tap to unfold
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <button id="letter-proceed" onclick="transitionToStep(6)" class="hidden px-8 py-3 rounded-full text-xs font-medium tracking-widest uppercase text-white glass-btn">
+                        Final Step
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FINAL SCENE -->
+        <section id="step-6" class="page-step px-4">
+            <div class="max-w-xl w-full text-center space-y-8 glassmorphism p-10 rounded-3xl relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-tr from-universe-auroraPink/15 via-transparent to-universe-auroraGold/15 pointer-events-none"></div>
+
+                <div class="flex justify-center">
+                    <span class="text-6xl animate-bounce">❤️</span>
+                </div>
+
+                <h2 class="font-serif text-4xl md:text-5xl text-white font-light tracking-wide">Maybe the point was never the answer.</h2>
+                <p class="font-serif italic text-xl text-white/70">Maybe the point was making you smile.</p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                    <button onclick="triggerOutro('stay')" class="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-medium tracking-widest uppercase text-white glass-btn">
+                        Stay Here
+                    </button>
+                    <button onclick="triggerOutro('leave')" class="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-medium tracking-widest uppercase text-white/70 hover:text-white border border-white/10 hover:border-white/30 rounded-full transition-all">
+                        Leave With A Smile
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ENDING SCREEN (OUTRO) -->
+        <div id="ending-overlay" class="fixed inset-0 z-[999] bg-[#030208]/95 flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-[2000ms]">
+            <!-- Confetti explosion layer internally handled by JS library -->
+            <div class="text-center space-y-6 px-4">
+                <span id="outro-heart" class="text-5xl block transform scale-50 transition-transform duration-[2000ms]">❤️</span>
+                <p id="outro-message" class="font-serif text-3xl md:text-4xl text-white font-light italic leading-relaxed opacity-0 transition-opacity duration-[2000ms]">Made quietly.</p>
+                <p id="outro-sub" class="font-sans text-xs tracking-[0.4em] uppercase text-universe-auroraPink opacity-0 transition-opacity duration-[2000ms]">For Noyi.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Dependencies -->
+    <!-- Three.js (For premium dynamic backdrops) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP (Core & ScrollTrigger for precise cinematic triggers) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <!-- Vanilla Tilt -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+    <!-- Main Dynamic Script Implementation -->
+    <script>
+        // Custom Audio Synth (Synthesized Soft Piano chords / drones on tap/click for pristine audio experience)
+        let audioCtx;
+        let isAudioPlaying = false;
+        let ambientInterval;
+
+        function playPianoNote(frequency, duration = 2, volume = 0.2) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                // Triangle wave yields a gorgeous soft bell/piano tone
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+                // Filter out harsh highs for organic dream-like weight
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+
+                osc.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                // Smooth exponential sound decay
+                gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                console.warn("Audio Context interaction was blocked/interrupted");
+            }
+        }
+
+        // Beautiful meditative major pentatonic arpeggio sequence
+        const loveChords = [196.00, 220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // G3, A3, C4, D4, E4, G4, A4, C5
+        function startAmbientDrone() {
+            if (ambientInterval) clearInterval(ambientInterval);
+            ambientInterval = setInterval(() => {
+                if (!isAudioPlaying) return;
+                // Soft dual melodic layers
+                const baseNote = loveChords[Math.floor(Math.random() * 4)];
+                const topNote = loveChords[4 + Math.floor(Math.random() * 4)];
+                playPianoNote(baseNote, 4, 0.08);
+                setTimeout(() => {
+                    if (isAudioPlaying) playPianoNote(topNote, 3, 0.06);
+                }, Math.random() * 1500 + 500);
+            }, 5000);
+        }
+
+        function toggleAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const icon = document.getElementById('audio-icon');
+            isAudioPlaying = !isAudioPlaying;
+
+            if (isAudioPlaying) {
+                icon.className = 'fa-solid fa-volume-high text-universe-auroraPink text-lg';
+                startAmbientDrone();
+                // Play responsive entrance note
+                playPianoNote(523.25, 4, 0.25); // Elegant C5 chordal note
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-white text-lg';
+                if (ambientInterval) clearInterval(ambientInterval);
+            }
+        }
+
+        document.getElementById('audio-toggle').addEventListener('click', toggleAudio);
+
+        // Custom Cinematic Cursor Logic
+        const cursor = document.getElementById('custom-cursor');
+        const cursorGlow = document.getElementById('custom-cursor-glow');
+
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to(cursorGlow, { x: e.clientX, y: e.clientY, duration: 0.2 });
+        });
+
+        // Hover expand cursor transitions
+        document.querySelectorAll('button, [onclick]').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                cursor.style.width = '24px';
+                cursor.style.height = '24px';
+                cursor.style.borderColor = 'rgba(255, 117, 140, 0.8)';
+                cursor.style.backgroundColor = 'rgba(255, 117, 140, 0.1)';
+                if (audioCtx && isAudioPlaying) playPianoNote(440.00, 0.5, 0.02); // Soft cursor hover feedback
+            });
+            item.addEventListener('mouseleave', () => {
+                cursor.style.width = '12px';
+                cursor.style.height = '12px';
+                cursor.style.borderColor = 'rgba(255,255,255,0.4)';
+                cursor.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // Initialize Background Canvas (3D Aurora & Floating Physics Space)
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Resize management
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // LIGHTS
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0xff758c, 2.5, 50);
+        pointLight.position.set(0, 5, 15);
+        scene.add(pointLight);
+
+        // LAYER 1: Aurora (Dynamic Fluid Background Plane with Gradient shaders)
+        const auroraCanvas = document.createElement('canvas');
+        auroraCanvas.width = 512;
+        auroraCanvas.height = 512;
+        const auroraCtx = auroraCanvas.getContext('2d');
+        const auroraTexture = new THREE.CanvasTexture(auroraCanvas);
+
+        const auroraGeometry = new THREE.PlaneGeometry(35, 20);
+        const auroraMaterial = new THREE.MeshBasicMaterial({
+            map: auroraTexture,
+            transparent: true,
+            opacity: 0.55,
+            depthWrite: false
+        });
+        const auroraMesh = new THREE.Mesh(auroraGeometry, auroraMaterial);
+        auroraMesh.position.set(0, 0, -8);
+        scene.add(auroraMesh);
+
+        // LAYER 2: 3D Floating Physical Hearts
+        const heartsGroup = new THREE.Group();
+        scene.add(heartsGroup);
+
+        // Generate gorgeous glossy 3D heart geometries
+        const heartShape = new THREE.Shape();
+        heartShape.moveTo( 0, 0 );
+        heartShape.bezierCurveTo( 0, 3, 5, 15, 20, 15 );
+        heartShape.bezierCurveTo( 35, 15, 40, 5, 40, 0 );
+        heartShape.bezierCurveTo( 40, -10, 30, -25, 0, -45 );
+        heartShape.bezierCurveTo( -30, -25, -40, -10, -40, 0 );
+        heartShape.bezierCurveTo( -40, 5, -35, 15, -20, 15 );
+        heartShape.bezierCurveTo( -5, 15, 0, 3, 0, 0 );
+
+        const extrudeSettings = { 
+            depth: 8, 
+            bevelEnabled: true, 
+            bevelSegments: 4, 
+            steps: 2, 
+            bevelSize: 2, 
+            bevelThickness: 3 
+        };
+        const heartGeometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+        heartGeometry.center(); // Center the bounds
+
+        const heartMaterials = [
+            new THREE.MeshPhysicalMaterial({ 
+                color: 0xff758c, 
+                roughness: 0.15, 
+                metalness: 0.1, 
+                transmission: 0.6, 
+                ior: 1.4,
+                transparent: true,
+                opacity: 0.85
+            }),
+            new THREE.MeshPhysicalMaterial({ 
+                color: 0x7c53c3, 
+                roughness: 0.2, 
+                metalness: 0.2, 
+                transmission: 0.5, 
+                transparent: true,
+                opacity: 0.75
+            }),
+            new THREE.MeshPhysicalMaterial({ 
+                color: 0x4facfe, 
+                roughness: 0.1, 
+                metalness: 0.3, 
+                transmission: 0.7, 
+                transparent: true,
+                opacity: 0.8
+            })
+        ];
+
+        const heartCount = 25;
+        const heartsData = [];
+
+        for(let i=0; i < heartCount; i++) {
+            const material = heartMaterials[i % heartMaterials.length];
+            const mesh = new THREE.Mesh(heartGeometry, material);
+            
+            // Random scales, positions, rotations
+            const scale = Math.random() * 0.05 + 0.04;
+            mesh.scale.set(scale, scale, scale);
+            mesh.position.set(
+                (Math.random() - 0.5) * 20,
+                (Math.random() - 0.5) * 12,
+                (Math.random() - 0.5) * 6 - 2
+            );
+            mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+
+            heartsGroup.add(mesh);
+
+            // Store physics properties
+            heartsData.push({
+                mesh: mesh,
+                speedY: Math.random() * 0.005 + 0.002,
+                speedX: (Math.random() - 0.5) * 0.003,
+                rotationSpeed: (Math.random() - 0.5) * 0.01,
+                originalY: mesh.position.y,
+                seed: Math.random() * 100
+            });
+        }
+
+        // LAYER 3: Memory Dust (Glowing Particles)
+        const particleCount = 200;
+        const particlesGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const sizes = new Float32Array(particleCount);
+
+        for (let i = 0; i < particleCount * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 25; // X
+            positions[i + 1] = (Math.random() - 0.5) * 15; // Y
+            positions[i + 2] = (Math.random() - 0.5) * 10; // Z
+            sizes[i / 3] = Math.random() * 3 + 1;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        
+        // Dynamically build particle circles
+        const pCanvas = document.createElement('canvas');
+        pCanvas.width = 16;
+        pCanvas.height = 16;
+        const pCtx = pCanvas.getContext('2d');
+        const pGrd = pCtx.createRadialGradient(8, 8, 0, 8, 8, 8);
+        pGrd.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        pGrd.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        pCtx.fillStyle = pGrd;
+        pCtx.fillRect(0, 0, 16, 16);
+        const particleTexture = new THREE.CanvasTexture(pCanvas);
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.12,
+            map: particleTexture,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            opacity: 0.8
+        });
+
+        const starField = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(starField);
+
+        camera.position.z = 8;
+
+        // Camera subtle interactive parallax engine
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) / 1000;
+            mouseY = (e.clientY - window.innerHeight / 2) / 1000;
+        });
+
+        // Smart phone tilt detection gyroscope emulation
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', (e) => {
+                if (e.beta && e.gamma) {
+                    mouseX = (e.gamma / 45) * 0.5;
+                    mouseY = ((e.beta - 45) / 45) * 0.5;
+                }
+            });
+        }
+
+        // Frame rendering variables
+        let frameCount = 0;
+        function updateAurora(time) {
+            const width = auroraCanvas.width;
+            const height = auroraCanvas.height;
+            auroraCtx.clearRect(0, 0, width, height);
+
+            // Flow beautiful gradient structures
+            const gradient = auroraCtx.createRadialGradient(
+                width/2 + Math.sin(time * 0.001) * 100,
+                height/2 + Math.cos(time * 0.0008) * 100,
+                50,
+                width/2,
+                height/2,
+                300
+            );
+
+            // Gilded Dream Aurora colors
+            const pink = `rgba(255, 117, 140, ${0.15 + Math.sin(time*0.0015)*0.05})`;
+            const blue = `rgba(79, 172, 254, ${0.12 + Math.cos(time*0.0012)*0.04})`;
+            const gold = `rgba(255, 179, 71, ${0.1 + Math.sin(time*0.002)*0.03})`;
+            const purple = `rgba(124, 83, 195, ${0.15 + Math.sin(time*0.0007)*0.05})`;
+
+            gradient.addColorStop(0, pink);
+            gradient.addColorStop(0.35, purple);
+            gradient.addColorStop(0.7, blue);
+            gradient.addColorStop(1, gold);
+
+            auroraCtx.fillStyle = gradient;
+            auroraCtx.fillRect(0, 0, width, height);
+            auroraTexture.needsUpdate = true;
+        }
+
+        // 3D physics loops
+        function animate() {
+            requestAnimationFrame(animate);
+            frameCount++;
+            const time = frameCount * 0.5;
+
+            // Aurora animation
+            updateAurora(time);
+
+            // Subtly update camera coordinates
+            camera.position.x += (mouseX - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY - camera.position.y) * 0.05;
+            camera.lookAt(0, 0, -2);
+
+            // Move the Floating 3D Hearts
+            heartsData.forEach((h, index) => {
+                h.mesh.position.y += h.speedY;
+                h.mesh.position.x += Math.sin(time * 0.01 + h.seed) * 0.003;
+                
+                // Rotation
+                h.mesh.rotation.y += h.rotationSpeed;
+                h.mesh.rotation.x += h.rotationSpeed * 0.5;
+
+                // Reposition back at bottom if moves off-screen
+                if(h.mesh.position.y > 7) {
+                    h.mesh.position.y = -7;
+                    h.mesh.position.x = (Math.random() - 0.5) * 20;
+                }
+
+                // Interaction: repel slightly from mouse position in 3D space
+                const vector = new THREE.Vector3(mouseX * 10, -mouseY * 6, 0);
+                const distance = h.mesh.position.distanceTo(vector);
+                if(distance < 3.2) {
+                    const dir = new THREE.Vector3().subVectors(h.mesh.position, vector).normalize();
+                    h.mesh.position.addScaledVector(dir, 0.04);
+                }
+
+                // Orbit logic simulation for specific pairs
+                if (index === 0 && heartsData[1]) {
+                    // Pair 1 orbits
+                    const orbitRadius = 1.2;
+                    heartsData[0].mesh.position.x = heartsData[1].mesh.position.x + Math.sin(time * 0.02) * orbitRadius;
+                    heartsData[0].mesh.position.z = heartsData[1].mesh.position.z + Math.cos(time * 0.02) * orbitRadius;
+                }
+            });
+
+            // Gentle background memory dust drift
+            const pArray = starField.geometry.attributes.position.array;
+            for(let i=1; i < particleCount * 3; i += 3) {
+                pArray[i] -= 0.003; // Slowly fall
+                if(pArray[i] < -8) {
+                    pArray[i] = 8;
+                }
+            }
+            starField.geometry.attributes.position.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 1. Splash Screen & loading timeline sequence
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                // Fade in loading breather element
+                const loader = document.getElementById('loading-txt');
+                loader.innerText = "Feelings loaded.";
+                
+                const breather = document.getElementById('splash-breather');
+                breather.classList.remove('opacity-0', 'scale-75');
+                breather.classList.add('opacity-100', 'scale-100');
+
+                setTimeout(() => {
+                    breather.classList.add('hidden');
+                    const btn = document.getElementById('enter-quietly');
+                    btn.classList.remove('hidden');
+                    setTimeout(() => {
+                        btn.classList.remove('opacity-0', 'translate-y-4');
+                    }, 50);
+                }, 1200);
+
+            }, 2500);
+        });
+
+        // Trigger loading screen exit
+        document.getElementById('enter-quietly').addEventListener('click', () => {
+            const splash = document.getElementById('splash-screen');
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                splash.remove();
+                // Reveal Audio context button elegantly
+                const audioBtn = document.getElementById('audio-toggle');
+                audioBtn.classList.remove('opacity-0');
+                audioBtn.classList.add('opacity-100');
+                // Trigger synth note
+                toggleAudio();
+            }, 1000);
+        });
+
+        // Page Transitions Core Engine
+        let activeStep = 1;
+
+        function transitionToStep(targetStep) {
+            if (targetStep === activeStep) return;
+
+            // Soft transition sound
+            if (audioCtx && isAudioPlaying) playPianoNote(loveChords[targetStep % loveChords.length], 3, 0.15);
+
+            const currentEl = document.getElementById(`step-${activeStep}`);
+            const targetEl = document.getElementById(`step-${targetStep}`);
+
+            // Fade out current section and push back
+            gsap.to(currentEl, {
+                opacity: 0,
+                scale: 0.95,
+                y: -20,
+                duration: 0.8,
+                ease: 'power3.inOut',
+                onComplete: () => {
+                    currentEl.classList.remove('active');
+                    targetEl.classList.add('active');
+
+                    // Reset and prepare next screen
+                    gsap.fromTo(targetEl, 
+                        { opacity: 0, scale: 1.05, y: 30 },
+                        { opacity: 1, scale: 1, y: 0, duration: 1.2, ease: 'power4.out' }
+                    );
+
+                    activeStep = targetStep;
+                    onStepEntered(targetStep);
+                }
+            });
+        }
+
+        // Custom step-entry animations and narrative interactions
+        function onStepEntered(step) {
+            if(step === 2) {
+                // Meet Screen - characters slide smoothly toward center
+                const charA = document.getElementById('char-a');
+                const charB = document.getElementById('char-b');
+
+                gsap.fromTo(charA, { x: -100, opacity: 0 }, { x: 0, opacity: 1, duration: 2, ease: 'power3.out' });
+                gsap.fromTo(charB, { x: 100, opacity: 0 }, { x: 0, opacity: 1, duration: 2, ease: 'power3.out' });
+
+                // Wind particle generator
+                generateWindParticles();
+            }
+
+            if(step === 3) {
+                // Enable global standard tilt mechanics
+                VanillaTilt.init(document.querySelectorAll(".floating-island"), {
+                    max: 15,
+                    speed: 400,
+                    glare: true,
+                    "max-glare": 0.3,
+                });
+            }
+
+            if(step === 4) {
+                loadQuestion();
+            }
+        }
+
+        // Wind particles algorithm (Step 2 Character Scene)
+        function generateWindParticles() {
+            const wind = document.getElementById('wind-container');
+            wind.innerHTML = '';
+            for(let i=0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'absolute bg-white/20 rounded-full pointer-events-none';
+                p.style.height = `${Math.random() * 2 + 1}px`;
+                p.style.width = `${Math.random() * 50 + 20}px`;
+                p.style.top = `${Math.random() * 100}%`;
+                p.style.left = `-50px`;
+                wind.appendChild(p);
+
+                gsap.to(p, {
+                    x: window.innerWidth + 100,
+                    opacity: Math.random() * 0.6 + 0.1,
+                    duration: Math.random() * 3 + 2,
+                    delay: Math.random() * 4,
+                    repeat: -1,
+                    ease: 'none'
+                });
+            }
+        }
+
+        // STEP 3: Island Interactive Modals
+        const islandData = {
+            1: {
+                title: "Presence",
+                icon: "fa-moon",
+                color: "text-universe-auroraPink",
+                desc: "You make places softer. Just by occupying space, the conversations around feel gentle and meaningful."
+            },
+            2: {
+                title: "Smile",
+                icon: "fa-face-smile",
+                color: "text-universe-auroraBlue",
+                desc: "Some smiles don't leave. Yours carries a spark that stays behind long after you've looked away."
+            },
+            3: {
+                title: "Energy",
+                icon: "fa-wand-magic-sparkles",
+                color: "text-universe-auroraGold",
+                desc: "You don't even try. It's an effortless harmony, like an ambient melody looping inside a quiet house."
+            },
+            4: {
+                title: "Little Things",
+                icon: "fa-headphones",
+                color: "text-universe-auroraPurple",
+                desc: "Random details become absolute favorites when they connect back to you."
+            }
+        };
+
+        const completedIslands = new Set();
+
+        function openIsland(id) {
+            const details = islandData[id];
+            if (!details) return;
+
+            // Log completion to activate next button
+            completedIslands.add(id);
+            if(completedIslands.size === 4) {
+                const nextBtn = document.getElementById('step-3-next');
+                nextBtn.classList.remove('opacity-40');
+                nextBtn.classList.add('opacity-100');
+                nextBtn.onclick = () => transitionToStep(4);
+            }
+
+            // Play delicate chiming chord
+            if (audioCtx && isAudioPlaying) playPianoNote(loveChords[id * 2 % loveChords.length], 2, 0.2);
+
+            const modal = document.getElementById('island-modal');
+            const iconCont = document.getElementById('island-icon-container');
+            
+            iconCont.innerHTML = `<i class="fa-solid ${details.icon} ${details.color} text-2xl"></i>`;
+            document.getElementById('island-title').innerText = details.title;
+            document.getElementById('island-description').innerText = details.desc;
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.remove('scale-95');
+            modal.querySelector('div').classList.add('scale-100');
+
+            // Generate modal-only sparkles
+            const container = document.getElementById('modal-particles');
+            container.innerHTML = '';
+            for(let i=0; i<10; i++) {
+                const s = document.createElement('span');
+                s.innerHTML = '✨';
+                s.className = 'absolute text-xs opacity-0';
+                s.style.top = `${Math.random() * 80 + 10}%`;
+                s.style.left = `${Math.random() * 80 + 10}%`;
+                container.appendChild(s);
+                gsap.to(s, {
+                    scale: Math.random() * 1.5 + 0.5,
+                    opacity: 0.7,
+                    y: -15,
+                    duration: Math.random() * 1.5 + 1,
+                    repeat: -1,
+                    yoyo: true
+                });
+            }
+        }
+
+        function closeIsland() {
+            const modal = document.getElementById('island-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.add('scale-95');
+            modal.querySelector('div').classList.remove('scale-100');
+        }
+
+        // STEP 4: Cinematic Questions engine
+        const questionsList = [
+            {
+                q: "Should beautiful things always wait for occasions?",
+                options: ["Maybe", "No", "They shouldn't"],
+                type: "click"
+            },
+            {
+                q: "Do small gestures matter?",
+                options: ["Yes", "Always", "More than anything"],
+                type: "click"
+            },
+            {
+                q: "Would you stay for another minute?",
+                options: ["Of course", "Why not?", "Always"],
+                type: "click"
+            },
+            {
+                q: "Can someone become important unexpectedly?",
+                options: ["Definitely", "Perhaps", "Yes, easily"],
+                type: "click"
+            },
+            {
+                q: "If someone quietly cared… would you want them to say it?",
+                type: "text"
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+
+        function loadQuestion() {
+            const q = questionsList[currentQuestionIdx];
+            const progress = ((currentQuestionIdx + 1) / questionsList.length) * 100;
+            gsap.to('#q-progress', { width: `${progress}%`, duration: 0.5 });
+
+            document.getElementById('q-num').innerText = `Question ${currentQuestionIdx + 1}`;
+            
+            const qTextEl = document.getElementById('q-text');
+
+            // Smooth cross-fade question text transition
+            gsap.to(qTextEl, {
+                opacity: 0,
+                y: -10,
+                duration: 0.3,
+                onComplete: () => {
+                    qTextEl.innerText = q.q;
+                    gsap.fromTo(qTextEl, 
+                        { opacity: 0, y: 10 }, 
+                        { opacity: 1, y: 0, duration: 0.5 }
+                    );
+                }
+            });
+
+            // Hide/Show correct input configurations
+            const optionsBox = document.getElementById('q-options');
+            const textBox = document.getElementById('q-text-input-container');
+
+            optionsBox.innerHTML = '';
+            if(q.type === 'click') {
+                textBox.classList.add('hidden');
+                optionsBox.classList.remove('hidden');
+
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'px-6 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white/80 hover:text-white glass-btn transition-all duration-300';
+                    btn.innerText = opt;
+                    btn.onclick = () => handleQuestionResponse(opt);
+                    optionsBox.appendChild(btn);
+                });
+            } else {
+                optionsBox.classList.add('hidden');
+                textBox.classList.remove('hidden');
+            }
+        }
+
+        function handleQuestionResponse(answer) {
+            // Display quick dynamic feedback
+            const dynamicBox = document.getElementById('dynamic-response');
+            let feedback = "A lovely answer...";
+            if (answer.toLowerCase() === 'no') {
+                feedback = "Exactly, why wait?";
+            } else if (answer.toLowerCase() === 'always') {
+                feedback = "They build the entire bridge.";
+            }
+
+            dynamicBox.innerText = feedback;
+            gsap.to(dynamicBox, { opacity: 1, duration: 0.4 });
+
+            setTimeout(() => {
+                gsap.to(dynamicBox, { opacity: 0, duration: 0.4, onComplete: () => {
+                    currentQuestionIdx++;
+                    if (currentQuestionIdx < questionsList.length) {
+                        loadQuestion();
+                    } else {
+                        transitionToStep(5);
+                    }
+                }});
+            }, 1200);
+        }
+
+        function submitTextQuestion() {
+            const val = document.getElementById('q-text-input').value.trim();
+            if(!val) return;
+
+            // Generate customized feedback response dynamically based on Noyi's input text
+            const dynamicBox = document.getElementById('dynamic-response');
+            dynamicBox.innerText = "A beautiful perspective. Thank you for sharing that, Noyi.";
+            gsap.to(dynamicBox, { opacity: 1, duration: 0.4 });
+
+            setTimeout(() => {
+                gsap.to(dynamicBox, { opacity: 0, duration: 0.4, onComplete: () => {
+                    transitionToStep(5);
+                }});
+            }, 2500);
+        }
+
+        // STEP 5: Interactive Letter Envelope Engine
+        let isEnvelopeOpen = false;
+        document.getElementById('envelope-wrapper').addEventListener('click', () => {
+            if (isEnvelopeOpen) return;
+            isEnvelopeOpen = true;
+
+            // Slide out the heart seal
+            gsap.to('#envelope-seal', { scale: 0, opacity: 0, duration: 0.4 });
+            
+            // Flip the envelope top flap open
+            gsap.to('#envelope-flap', {
+                transform: 'rotateX(180deg) translateY(-1px)',
+                duration: 0.8,
+                ease: 'power2.inOut',
+                onComplete: () => {
+                    // Push sheet outwards
+                    gsap.to('#letter-sheet', {
+                        y: -80,
+                        scale: 1.05,
+                        zIndex: 30,
+                        duration: 1,
+                        ease: 'back.out(1.2)'
+                    });
+                    
+                    // Reveal continue step button
+                    const proceedBtn = document.getElementById('letter-proceed');
+                    proceedBtn.classList.remove('hidden');
+                    gsap.fromTo(proceedBtn, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6 });
+
+                    // Hide text instruction
+                    gsap.to('#tap-instruction', { opacity: 0, duration: 0.3 });
+                }
+            });
+
+            // Play envelope rustle sound effect
+            if (audioCtx && isAudioPlaying) {
+                playPianoNote(329.63, 2, 0.2); // Mi (E4) note
+                setTimeout(() => playPianoNote(392.00, 2, 0.15), 150); // Sol (G4) note
+            }
+        });
+
+        // STEP 6: Final Outro Trigger
+        function triggerOutro(choice) {
+            const overlay = document.getElementById('ending-overlay');
+            overlay.classList.remove('pointer-events-none');
+            overlay.classList.add('opacity-100');
+
+            if(audioCtx && isAudioPlaying) {
+                // Play final cinematic crescendo arpeggio sequence
+                let t = 0;
+                [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50].forEach((freq) => {
+                    setTimeout(() => playPianoNote(freq, 4, 0.2), t);
+                    t += 180;
+                });
+            }
+
+            // Confetti Explosion (Pink, White, Gold)
+            const count = 200;
+            const defaults = {
+                origin: { y: 0.7 }
+            };
+
+            // Custom Fire configuration
+            function fire(particleRatio, opts) {
+                confetti({
+                    ...defaults,
+                    ...opts,
+                    particleCount: Math.floor(count * particleRatio),
+                    colors: ['#ff758c', '#ffffff', '#ffb347', '#7c53c3']
+                });
+            }
+
+            setTimeout(() => {
+                fire(0.25, { spread: 26, startVelocity: 55 });
+                fire(0.2, { spread: 60 });
+                fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+                fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+                fire(0.1, { spread: 120, startVelocity: 45 });
+            }, 800);
+
+            // Text sequence timing inside the overlay
+            setTimeout(() => {
+                const heart = document.getElementById('outro-heart');
+                heart.classList.remove('scale-50');
+                heart.classList.add('scale-150');
+                
+                setTimeout(() => {
+                    const msg = document.getElementById('outro-message');
+                    msg.classList.remove('opacity-0');
+                    msg.classList.add('opacity-100');
+                    
+                    if(choice === 'leave') {
+                        msg.innerText = "Thank you for walking with me.";
+                    }
+
+                    setTimeout(() => {
+                        const sub = document.getElementById('outro-sub');
+                        sub.classList.remove('opacity-0');
+                        sub.classList.add('opacity-100');
+                    }, 1500);
+
+                }, 1000);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
